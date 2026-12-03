@@ -1,0 +1,12 @@
+{
+  "name": "hats-court",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "genlayer-js": "^2.1.0",
+    "solc": "^0.8.36"
+  }
+}

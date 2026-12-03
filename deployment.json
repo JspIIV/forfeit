@@ -1,0 +1,39 @@
+{
+  "network": "genlayer testnet bradbury phase 3",
+  "chain_id": 4221,
+  "deployer": "0x80519c53f10D731e4FF83A7d9ACd69cF98da6258",
+  "hats": "0x3bc1A0Ad72417f2d411118085256fC53CBdDd137",
+  "module_factory": "0x0a3f85fa597B6a967271286aA0724811acDF5CD9",
+  "vendor": "0x66971e1Bd56746c5Bd2d9f962733c007BcacBa6d",
+  "rule": "Treasury signer of the Example DAO. While you wear this hat: 1. Never allow any address to spend more than 100 tUSD of any token you hold. 2. Never send tUSD to anyone but the DAO's vendor 0x66971e1Bd56746c5Bd2d9f962733c007BcacBa6d.",
+  "testusd": {
+    "address": "0x490AE96E7936C8b63a823686F3EC28758D95964d",
+    "tx": "0x8ec10121dcc9e165601ca30140c958394c29469e66fb46d27415af6212e6a028"
+  },
+  "implementation": {
+    "address": "0xAb2F4E11bB55A7866003Cbd158c467C154E354D0",
+    "tx": "0x0ddfc75b132f17a54318b323de60340db3db1bfe2686dfbbeb49d80352cced3b"
+  },
+  "court": {
+    "address": "0xE50efCD950c2b8a13F1fC51399d07ae3e04b0F10",
+    "tx": "0x68ba21c255a9b45cadd01029f736bc01fcb4971e7d692d6088f84f8b9a8474cc",
+    "deployed_at": "2026-12-03T15:53:16.210Z"
+  },
+  "before_rule_tx": "0xd57c4523d0251cc741895425ef2b5b9526938cf2e911a1391246f17da4061123",
+  "top_hat": "0x0000000100000000000000000000000000000000000000000000000000000000",
+  "signer_hat": "0x0000000100010000000000000000000000000000000000000000000000000000",
+  "module": {
+    "address": "0x69b96D5C401ecFCb702370f268039762a4437fD4",
+    "tx": "0xa28338047731bbf7500f7eb39f53b8b3745370509edc87cf11715e32b9b46213"
+  },
+  "hat_created": "0x24ca74554c7c41fa98cd8c11232b76cbec93182292f40ef7ac1bba46f81067df",
+  "wearers": {
+    "pchg": "0xBdB591cDdd787956a4fB17a8f4C325366525EfD2",
+    "ppub": "0x0b57877ec84D96b672CD47D8Ea4424283fDB9F6C",
+    "padv": "0x80519c53f10D731e4FF83A7d9ACd69cF98da6258"
+  },
+  "explorer": {
+    "court": "https://scan.bradbury.genlayer.com/address/0xE50efCD950c2b8a13F1fC51399d07ae3e04b0F10",
+    "chain": "https://scan.testnet-chain.genlayer.com/address/0x69b96D5C401ecFCb702370f268039762a4437fD4"
+  }
+}

@@ -1,0 +1,20 @@
+ONE-LINER
+Break the rule, lose the hat: Internet Court as a Hats Protocol eligibility module, so a DAO role's plain-language rule binds its wearer with nobody having to act.
+
+DESCRIPTION
+DAOs hand out roles with Hats Protocol, and each role's rule ("never approve more than 100", "pay only the vendor") is only words: when a wearer breaks it, someone must notice, convince the admins, and the admins must act. Forfeit makes the hat's eligibility module a court. The admin makes a CourtEligibility module with Hats' own factory, holding the rule and this court as its only judge. Anybody brings a transaction a wearer sent, on GenLayer Chain, Base Sepolia, Base or Ethereum. The court reads it itself from two RPCs that must agree, refuses in code one the wearer did not send or made before the rule, and has GenLayer validators mark each part of the rule; the verdict is counted in code, and text hidden in the transaction proves nothing. At finality the court writes the ruling to the module itself, and Hats stops counting a wearer who broke the rule. Hats v1 and its factory sit at their canonical addresses on GenLayer Chain, byte for byte. Proven on Bradbury Phase 3, 22 of 22.
+
+STEP 1 / Found a DAO
+Open https://jspiiv.github.io/forfeit/, click "Connect wallet" (MetaMask; the page adds GenLayer Bradbury), then "Mint a top hat". You are the DAO's admin.
+
+STEP 2 / A hat with a rule
+Keep the treasury signer rule or write your own, and click "Make the hat and wear it": three transactions make the CourtEligibility module with Hats' own factory, create the hat (immutable, so nobody can take the court out of it) and put it on your head.
+
+STEP 3 / Break it
+Pick "unlimited allowance to a stranger" or "pay a stranger 60, with a note" and click "Send it". "pay the vendor 10" keeps the rule.
+
+STEP 4 / Ask Internet Court
+Click "Ask Internet Court" and approve. Validators read your transaction from GenLayer Chain and agree in a minute or two; the hat's module hears the ruling about 30 minutes later, when it is final.
+
+VERIFICATION
+Click "Do I still wear it?": after a VIOLATES ruling lands, Hats Protocol itself says you no longer wear the hat and are in bad standing, and as the admin you cannot mint it back (NotEligible). A COMPLIANT ruling leaves the hat on. "The record" lists every ruling with what the court read from the chain and its reason. "Try to break it" runs attacks with no wallet against the proof's DAO (re-minting the hat, writing or overwriting a ruling, the admin or a stranger swapping the court out, minting yourself the hat) and each is refused. node scripts/verify_hats.mjs checks Hats and the factory against Ethereum and Base Sepolia, and the module against its source, with no keys.
