@@ -9,7 +9,7 @@ description: Make a Hats Protocol role bind to its own plain-language rule. The 
 
 | Contract | Address | Where |
 |---|---|---|
-| Forfeit (the court) | `0xE50efCD950c2b8a13F1fC51399d07ae3e04b0F10` | GenLayer Bradbury Phase 3 |
+| Forfeit (the court) | `0xd2Ea8C7745ca0A6d17e4970E69CE49920936B919` | GenLayer Bradbury Phase 3 |
 | Hats Protocol v1 | `0x3bc1A0Ad72417f2d411118085256fC53CBdDd137` | GenLayer Chain (4221), canonical, byte for byte |
 | HatsModuleFactory | `0x0a3f85fa597B6a967271286aA0724811acDF5CD9` | GenLayer Chain, canonical, byte for byte |
 | CourtEligibility (implementation) | `0xAb2F4E11bB55A7866003Cbd158c467C154E354D0` | GenLayer Chain |
@@ -47,7 +47,7 @@ the module at finality, about 30 minutes after its round.
 ## What the court reads, and refuses
 
 - Read in code, from two RPCs of the chain that must return the same bytes: the sender, success, block time, native
-  value, the call and its selector, ERC-20 `Transfer`, `Approval` and `ApprovalForAll` logs (with symbol and decimals
+  value, the call and its selector, ERC-20, NFT and ERC-1155 transfers and approvals (with symbol and decimals
   read from the token), and printable text hidden in the calldata.
 - Refused in code, no judge: a transaction the wearer did not send; one that failed; one made before the module's
   rule existed; a wearer who does not wear the hat or was already removed; a module that names another court or whose

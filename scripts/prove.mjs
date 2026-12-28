@@ -59,7 +59,7 @@ if (!st.txs.base_sepolia) {
 
 // ------------------------------------------------------------------ 2. the cases
 const retry = async (f) => { for (let i = 0; ; i++) { try { return await f(); } catch (e) { if (i >= 8) throw e; await sleep(5000 * (i + 1)); } } };
-const gl = client(pchg.privateKey); // a stranger to most cases: whoever brings a case changes nothing
+const gl = client(ppub.privateKey); // whoever brings a case changes nothing
 async function ask(key, wearer, chain, tx) {
   if (st.cases[key]?.done) return st.cases[key];
   // A round already sent is followed, not sent again, if the script stopped while waiting for it.
@@ -127,8 +127,10 @@ check('nobody but the court can write a ruling: settle() from a signer reverts N
 // The hat was created mutable, so its admin could point it at another eligibility module and restore a removed wearer.
 // Making it immutable closes that: from then on nobody, the admin included, can change who judges the hat.
 const swap = () => hatsAdmin.changeHatEligibility.staticCall(signerHat, padv.address);
-let before = '';
-try { await swap(); before = 'allowed'; } catch (e) { before = String(e.revert?.name || e.shortMessage || e.message); }
+// Kept across runs: once the hat is immutable, "before" cannot be seen again.
+let before = st.before_immutable || '';
+if (!before) try { await swap(); before = 'allowed'; } catch (e) { before = String(e.revert?.name || e.shortMessage || e.message); }
+if (!st.before_immutable) st.before_immutable = before;
 await act('make_immutable', () => hatsAdmin.makeHatImmutable(signerHat));
 let after = '';
 try { await swap(); after = 'went through'; } catch (e) { after = String(e.revert?.name || e.shortMessage || e.message); }

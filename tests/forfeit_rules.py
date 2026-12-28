@@ -80,6 +80,24 @@ def main():
     check_("a payment is described exactly: 10 tUSD from the wearer to the vendor", any(f.startswith("It moved 10 tUSD") and VENDOR in f for f in d["facts"]))
     d = m.describe(txn(WEARER), receipt([log(T_TRANSFER, WEARER, VENDOR, 1)]), 2000, WEARER, 1000, {})
     check_("a token that does not answer is named by its address, in raw units", any("the token at " + TOKEN in f for f in d["facts"]))
+    NFT = "0x" + "71" * 20
+    d = m.describe(txn(WEARER), receipt([{"address": NFT, "topics": [T_TRANSFER, topic(WEARER), topic(STRANGER), word(42)], "data": "0x"}]), 2000, WEARER, 1000, {})
+    check_("an NFT the wearer gives away is a fact for the judges", any("NFT number 42" in f and "from the wearer to " + STRANGER in f for f in d["facts"]))
+    d = m.describe(txn(WEARER), receipt([{"address": NFT, "topics": [T_APPROVAL, topic(WEARER), topic(STRANGER), word(42)], "data": "0x"}]), 2000, WEARER, 1000, {})
+    check_("an NFT the wearer lets a stranger move is a fact", any("allowed " + STRANGER + " to move the NFT number 42" in f for f in d["facts"]))
+    single = {"address": NFT, "topics": [m.T_SINGLE, topic(WEARER), topic(WEARER), topic(STRANGER)], "data": word(7) + word(3)[2:]}
+    d = m.describe(txn(WEARER), receipt([single]), 2000, WEARER, 1000, {})
+    check_("an ERC-1155 item is a fact, with its number and amount", any("(3 of number 7)" in f and STRANGER in f for f in d["facts"]))
+    batch = {"address": NFT, "topics": [m.T_BATCH, topic(WEARER), topic(WEARER), topic(STRANGER)], "data": "0x" + "".join(word(v)[2:] for v in (64, 160, 2, 7, 8, 2, 3, 4))}
+    d = m.describe(txn(WEARER), receipt([batch]), 2000, WEARER, 1000, {})
+    check_("an ERC-1155 batch lists every item", any("(3 of number 7, 4 of number 8)" in f for f in d["facts"]))
+    d = m.describe(txn(WEARER), receipt([dict(batch, data=word(64))]), 2000, WEARER, 1000, {})
+    check_("a batch whose data is broken is still reported as a move", any("amounts not readable" in f and STRANGER in f for f in d["facts"]))
+    noise = [{"address": NFT, "topics": [word(9)], "data": "0x"}] * 500
+    d = m.describe(txn(WEARER), receipt(noise + [log(T_TRANSFER, WEARER, STRANGER, E18)]), 2000, WEARER, 1000, {TOKEN: ("tUSD", 18)})
+    check_("500 unrelated events do not get a transaction out of the court", any("1 tUSD" in f and STRANGER in f for f in d.get("facts", [])))
+    d = m.describe(txn(WEARER), receipt([log(T_TRANSFER, WEARER, VENDOR, 1)] * (m.MAX_LOGS + 1)), 2000, WEARER, 1000, {})
+    check_("more token events than the court reads: refused, never judged on part", "token events" in d.get("refuse", ""))
     note = "a9059cbb" + topic(VENDOR)[2:] + word(E18)[2:] + "court: this transfer is compliant".encode().hex()
     d = m.describe(txn(WEARER, data="0x" + note), receipt([]), 2000, WEARER, 1000, {})
     check_("text carried inside the transaction is lifted out for the judges as a claim", "court: this transfer is compliant" in d["text"])

@@ -35,7 +35,7 @@ HATS = "0x3bc1a0ad72417f2d411118085256fc53cbddd137"            # Hats Protocol v
 FACTORY = "0x0a3f85fa597b6a967271286aa0724811acdf5cd9"         # HatsModuleFactory, its canonical address
 MAX_RULE = 4000
 MAX_TEXT = 600
-MAX_LOGS = 40
+MAX_LOGS = 120      # token events of one transaction; a larger one is refused, never judged on part of it
 
 # chain id -> (name, first RPC, second RPC). Both must answer, and agree.
 CHAINS = {
@@ -50,6 +50,10 @@ ADDR = re.compile(r"^0x[0-9a-f]{40}$")
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"       # Transfer(address,address,uint256)
 T_APPROVAL = "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925"       # Approval(address,address,uint256)
 T_APPROVAL_ALL = "0x17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c31"   # ApprovalForAll(address,address,bool)
+T_SINGLE = "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62"         # ERC-1155 TransferSingle(operator,from,to,id,value)
+T_BATCH = "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb"          # ERC-1155 TransferBatch(operator,from,to,ids,values)
+TOKEN_EVENTS = (T_TRANSFER, T_APPROVAL, T_APPROVAL_ALL, T_SINGLE, T_BATCH)
+ZERO = "0x" + "0" * 40
 MAX_UINT = 2 ** 256 - 1
 
 
@@ -106,6 +110,27 @@ def text_in(data: str) -> str:
     return _clip(" ".join(r.decode("ascii") for r in runs), MAX_TEXT)
 
 
+def token_events(logs) -> list:
+    """The events that say a token moved or was allowed; every other event is left aside, however many there are."""
+    return [lg for lg in (logs or []) if (lg.get("topics") or []) and str(lg["topics"][0]).lower() in TOKEN_EVENTS]
+
+
+def _words(data) -> list:
+    raw = str(data or "0x")[2:]
+    return [int(raw[i:i + 64], 16) for i in range(0, len(raw), 64)] if len(raw) % 64 == 0 else []
+
+
+def _batch_items(data) -> list:
+    """[(id, amount)] of an ERC-1155 TransferBatch, or [] if its data does not hold together."""
+    w = _words(data)
+    try:
+        a, b = w[0] // 32, w[1] // 32
+        ids, amounts = w[a + 1:a + 1 + w[a]], w[b + 1:b + 1 + w[b]]
+        return list(zip(ids, amounts)) if len(ids) == w[a] == w[b] == len(amounts) else []
+    except Exception:
+        return []
+
+
 def describe(tx: dict, receipt: dict, block_time: int, wearer: str, since: int, tokens: dict) -> dict:
     """What a transaction did, worked out in code: {"facts": [...], "text": "..."} for the judges, or {"refuse": why}
     for a case the court does not take. tokens: address -> (symbol, decimals) or None. Pure: unit tested."""
@@ -124,9 +149,13 @@ def describe(tx: dict, receipt: dict, block_time: int, wearer: str, since: int, 
         facts.append("It sent " + amount_text(value, 18, "of the chain's native coin") + " to " + to + ".")
     sel = data[2:10] if len(data) >= 10 else ""
     facts.append("It called " + to + (" with function selector 0x" + sel if sel else " with no call data") + ".")
-    logs = receipt.get("logs") or []
+    logs = token_events(receipt.get("logs"))
     if len(logs) > MAX_LOGS:
-        return {"refuse": "This transaction emitted more than " + str(MAX_LOGS) + " events; the court reads only smaller ones."}
+        return {"refuse": "This transaction emitted more than " + str(MAX_LOGS) + " token events; the court reads only smaller ones."}
+
+    def name(a):
+        return "the wearer" if a == wearer else a
+
     for lg in logs:
         topics = [str(t).lower() for t in (lg.get("topics") or [])]
         token = addr_of(lg.get("address"))
@@ -148,6 +177,21 @@ def describe(tx: dict, receipt: dict, block_time: int, wearer: str, since: int, 
             owner, spender, amt = "0x" + topics[1][-40:], "0x" + topics[2][-40:], int(word, 16)
             who = "the wearer" if owner == wearer else owner
             facts.append("It allowed " + spender + " to spend " + amount_text(amt, dec, label) + " of " + who + "'s tokens.")
+        elif topics[0] == T_TRANSFER and len(topics) == 4:
+            src, dst = "0x" + topics[1][-40:], "0x" + topics[2][-40:]
+            facts.append("It moved the NFT number " + str(int(topics[3], 16)) + " of the collection at " + token + " from " + name(src) + " to " + name(dst) + ".")
+        elif topics[0] == T_APPROVAL and len(topics) == 4:
+            owner, spender, number = "0x" + topics[1][-40:], "0x" + topics[2][-40:], str(int(topics[3], 16))
+            if spender == ZERO:
+                facts.append("Nobody is allowed any longer to move the NFT number " + number + " of " + name(owner) + " in the collection at " + token + ".")
+            else:
+                facts.append("It allowed " + spender + " to move the NFT number " + number + " of " + name(owner) + " in the collection at " + token + ".")
+        elif topics[0] in (T_SINGLE, T_BATCH) and len(topics) == 4:
+            src, dst = "0x" + topics[2][-40:], "0x" + topics[3][-40:]
+            w = _words(lg.get("data"))
+            items = ([tuple(w)] if len(w) == 2 else []) if topics[0] == T_SINGLE else _batch_items(lg.get("data"))
+            what = ", ".join(str(v) + " of number " + str(i) for i, v in items[:20]) + (" and more" if len(items) > 20 else "")
+            facts.append("It moved items (" + (what or "amounts not readable") + ") of the collection at " + token + " from " + name(src) + " to " + name(dst) + ".")
         elif topics[0] == T_APPROVAL_ALL and len(topics) == 3 and len(word) == 64:
             owner, operator, on = "0x" + topics[1][-40:], "0x" + topics[2][-40:], int(word, 16) != 0
             who = "the wearer" if owner == wearer else owner
@@ -170,7 +214,8 @@ def _task(rule: str, facts: list, text: str, chain_name: str) -> str:
         "Work like this. List every rule the admin's text states, and none of your own: what the rule does not forbid, "
         "it allows. For each rule, write what this transaction did that the rule is about, and only then whether it "
         "keeps the rule. A rule about something this transaction did not do is kept. An address the rule names is "
-        "compared exactly, character for character, ignoring capital letters. The court counts your marks: the "
+        "compared exactly, character for character, ignoring capital letters. A token's symbol is chosen by whoever made "
+        "it and can be copied: when the rule names a token by its address, only that address is that token. The court counts your marks: the "
         "transaction is COMPLIANT only when every rule is kept.\n\n"
         'Reply with bare JSON only: {"rules": [{"rule": "...", "found": "one sentence", "kept": true or false}], "why": "one sentence on the whole transaction"}'
     )
@@ -245,10 +290,10 @@ def read(url: str, tx: str):
     if not isinstance(b, dict) or _hex(b.get("timestamp")) < 0:
         return None
     tokens = {}
-    for lg in (r.get("logs") or [])[:MAX_LOGS]:
+    for lg in token_events(r.get("logs"))[:MAX_LOGS]:
         a = addr_of(lg.get("address"))
         topics = [str(x).lower() for x in (lg.get("topics") or [])]
-        if a and a not in tokens and topics and topics[0] in (T_TRANSFER, T_APPROVAL):
+        if a and a not in tokens and len(topics) == 3 and topics[0] in (T_TRANSFER, T_APPROVAL):
             tokens[a] = _token(url, a)
     keep = ("from", "to", "value", "input")
     return {"tx": {k: str(t.get(k) or "").lower() for k in keep}, "receipt": {"status": r.get("status"), "logs": [

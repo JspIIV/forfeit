@@ -14,26 +14,26 @@
     "address": "0xAb2F4E11bB55A7866003Cbd158c467C154E354D0",
     "tx": "0x0ddfc75b132f17a54318b323de60340db3db1bfe2686dfbbeb49d80352cced3b"
   },
-  "court": {
-    "address": "0xE50efCD950c2b8a13F1fC51399d07ae3e04b0F10",
-    "tx": "0x68ba21c255a9b45cadd01029f736bc01fcb4971e7d692d6088f84f8b9a8474cc",
-    "deployed_at": "2026-12-03T15:53:16.210Z"
-  },
-  "before_rule_tx": "0xd57c4523d0251cc741895425ef2b5b9526938cf2e911a1391246f17da4061123",
   "top_hat": "0x0000000100000000000000000000000000000000000000000000000000000000",
-  "signer_hat": "0x0000000100010000000000000000000000000000000000000000000000000000",
-  "module": {
-    "address": "0x69b96D5C401ecFCb702370f268039762a4437fD4",
-    "tx": "0xa28338047731bbf7500f7eb39f53b8b3745370509edc87cf11715e32b9b46213"
+  "court": {
+    "address": "0xd2Ea8C7745ca0A6d17e4970E69CE49920936B919",
+    "tx": "0x83b702bee0b2e2bc7d90702238b34cb5e058bb7568df567f87ea4347ecac7662",
+    "deployed_at": "2026-12-28T13:28:53.206Z"
   },
-  "hat_created": "0x24ca74554c7c41fa98cd8c11232b76cbec93182292f40ef7ac1bba46f81067df",
+  "before_rule_tx": "0xa8b79089a52f0cf0229138cc4f1dc5e6e479abde7d72fb343edf9188f8a92356",
+  "signer_hat": "0x0000000100020000000000000000000000000000000000000000000000000000",
+  "module": {
+    "address": "0x05b7DB82074B76DAd1c36b4C9C7Ea331f6451E96",
+    "tx": "0x29e79f9ad10fb8afa113340365756ef2fa66f57d3f51204e248160538681e5a8"
+  },
+  "hat_created": "0x93b559590ffa6401b4342f904e201af02e157f08d8a4e4520d37357446691df9",
   "wearers": {
     "pchg": "0xBdB591cDdd787956a4fB17a8f4C325366525EfD2",
     "ppub": "0x0b57877ec84D96b672CD47D8Ea4424283fDB9F6C",
     "padv": "0x80519c53f10D731e4FF83A7d9ACd69cF98da6258"
   },
   "explorer": {
-    "court": "https://scan.bradbury.genlayer.com/address/0xE50efCD950c2b8a13F1fC51399d07ae3e04b0F10",
-    "chain": "https://scan.testnet-chain.genlayer.com/address/0x69b96D5C401ecFCb702370f268039762a4437fD4"
+    "court": "https://scan.bradbury.genlayer.com/address/0xd2Ea8C7745ca0A6d17e4970E69CE49920936B919",
+    "chain": "https://scan.testnet-chain.genlayer.com/address/0x05b7DB82074B76DAd1c36b4C9C7Ea331f6451E96"
   }
 }

@@ -1,0 +1,11 @@
+  PASS Hats Protocol v1 at 0x3bc1A0Ad72417f2d411118085256fC53CBdDd137: GenLayer Chain runtime 22102 bytes, identical to Base Sepolia
+  PASS Hats Protocol v1 at 0x3bc1A0Ad72417f2d411118085256fC53CBdDd137: GenLayer Chain runtime 22102 bytes, identical to Ethereum
+  PASS HatsModuleFactory at 0x0a3f85fa597B6a967271286aA0724811acDF5CD9: GenLayer Chain runtime 3703 bytes, identical to Base Sepolia
+  PASS HatsModuleFactory at 0x0a3f85fa597B6a967271286aA0724811acDF5CD9: GenLayer Chain runtime 3703 bytes, identical to Ethereum
+  PASS CourtEligibility at 0xAb2F4E11bB55A7866003Cbd158c467C154E354D0 is evm/CourtEligibility.sol compiled with solc 0.8.30 (2914 bytes)
+  PASS the Example DAO's module 0x69b96D5C401ecFCb702370f268039762a4437fD4 is the factory's clone of CourtEligibility for the hat, naming the court
+  PASS the module names the court 0xE50efCD950c2b8a13F1fC51399d07ae3e04b0F10 and Hats at 0x3bc1A0Ad72417f2d411118085256fC53CBdDd137
+  PASS the module holds the rule the DAO set, word for word
+  PASS the treasury signer hat uses the module for eligibility
+
+all checks passed
